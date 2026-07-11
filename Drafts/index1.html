@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Viral Pulse Repairs — Precision Computer Repair & Free Diagnostics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root{
+    --bg:#000308; --bg-2:#03060a; --ink:#ffffff; --muted:#7a8694;
+    --blue:#1A73E8; --blue-bright:#3A9DFF; --blue-glow:#62B5FF;
+    --border:rgba(58, 157, 255, 0.20); --glass:rgba(3, 6, 10, 0.75); --radius:4px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Inter', system-ui, sans-serif; color:var(--ink); overflow-x:hidden;
+    line-height:1.5; -webkit-font-smoothing:antialiased;
+    background-color: var(--bg);
+    background-image: url('https://z-cdn-media.chatglm.cn/files/f9ffd4e4-3b4d-4e1c-a051-6755f5bf9d9f.png?auth_key=1883747784-f9b9fae736d34723886b15f26714a4d8-0-07c6a0e22edf257e10a3a29e8f0b4704');
+    background-size: cover; background-attachment: fixed; background-position: center top;
+  }
+  body::before {
+    content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(180deg, rgba(0,3,8,0.78) 0%, rgba(0,3,8,0.92) 100%); z-index: -2;
+  }
+  
+  /* Loader */
+  #loader {
+    position: fixed; inset: 0; z-index: 99999; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; transition: opacity 0.8s ease, visibility 0.8s ease;
+    overflow: hidden; background-color: transparent;
+  }
+  #loader.hidden { opacity: 0; visibility: hidden; }
+  
+  #loader::after {
+    content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 3, 8, 0.92); z-index: 1;
+  }
+  .loader-content { position: relative; z-index: 2; text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .loader-logo {
+    font-family: 'Orbitron', sans-serif; font-size: 28px; font-weight: 800; letter-spacing: 6px;
+    margin-bottom: 40px; color: rgba(58, 157, 255, 0.15); position: relative;
+    background: linear-gradient(90deg, rgba(58, 157, 255, 0.1) 0%, var(--blue-glow) 50%, rgba(58, 157, 255, 0.1) 100%);
+    background-size: 200% auto; -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; animation: shine 2s linear infinite;
+    filter: drop-shadow(0 0 20px rgba(58, 157, 255, 0.8)); opacity: 0; 
+    animation: shine 2s linear infinite, fadeIn 1s ease 0.2s forwards;
+  }
+  @keyframes shine { to { background-position: 200% center; } }
+  @keyframes fadeIn { to { opacity: 1; } }
+  .ecg-loader { width: 300px; height: 60px; overflow: hidden; position: relative; }
+  .ecg-loader svg {
+    width: 100%; height: 100%; stroke: var(--blue-bright); stroke-width: 2; fill: none;
+    filter: drop-shadow(0 0 8px var(--blue-bright)); stroke-dasharray: 1000; stroke-dashoffset: 1000;
+    animation: dash 2s linear infinite;
+  }
+  @keyframes dash { to { stroke-dashoffset: 0; } }
+  .scan-beam {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(180deg, transparent 0%, rgba(58, 157, 255, 0.03) 50%, transparent 100%);
+    animation: scanV 3s ease-in-out infinite; pointer-events: none; z-index: 1;
+  }
+  @keyframes scanV { 0%, 100% { transform: translateY(-100%); } 50% { transform: translateY(100%); } }
+
+  #particle-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+  .pulse-divider {
+    height: 20px; width: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg width='120' height='40' viewBox='0 0 120 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 20 H40 L45 20 L50 5 L55 35 L60 20 H120' stroke='%233A9DFF' stroke-width='1.5' fill='none' filter='drop-shadow(0 0 2px %233A9DFF)' opacity='0.5'/%3E%3C/svg%3E");
+    background-repeat: repeat-x; background-position: center; animation: scroll-pulse 4s linear infinite;
+    margin: 10px 0; opacity: 0.8;
+  }
+  @keyframes scroll-pulse { from { background-position: 0 0; } to { background-position: -120px 0; } }
+
+  /* Nav */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:100;padding:18px 6vw;
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    background:rgba(0,3,8,0.88); border-bottom:1px solid var(--border); transition:all .4s ease;
+  }
+  nav .inner{max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;}
+  .logo{
+    font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 16px;
+    letter-spacing: 2px; text-transform: uppercase; display: flex; align-items: center; gap: 12px;
+    text-decoration: none;
+    background: linear-gradient(135deg, #ffffff 20%, var(--blue-bright) 50%, #ffffff 80%);
+    background-size: 200% auto; -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 8px rgba(58, 157, 255, 0.6));
+    animation: shine 5s linear infinite;
+  }
+  .logo .pulse{
+    width:10px;height:10px;border-radius:50%;background:var(--blue-bright); 
+    box-shadow:0 0 15px var(--blue-bright), 0 0 5px #fff; animation:pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.5);opacity:0.3} }
+  .nav-links{display:flex;gap:36px;list-style:none}
+  .nav-links a{
+    font-family:'JetBrains Mono', monospace; color:var(--muted); text-decoration:none;
+    font-size:12px; font-weight:500; text-transform:uppercase; letter-spacing:1px;
+    transition:color .3s, text-shadow .3s;
+  }
+  .nav-links a:hover{color:var(--blue-glow);text-shadow:0 0 10px var(--blue-bright)}
+  .nav-cta, .btn-primary {
+    background:transparent; color:var(--blue-glow); padding:14px 28px; border-radius:var(--radius);
+    font-family:'JetBrains Mono', monospace; font-weight:600; font-size:12px; cursor:pointer;
+    text-decoration:none; display:inline-flex; align-items:center; gap:10px;
+    border:1px solid var(--blue-bright); text-transform:uppercase; letter-spacing:2px;
+    box-shadow:0 0 10px rgba(58, 157, 255, 0.3), inset 0 0 10px rgba(58, 157, 255, 0.05);
+    transition:all .3s ease; text-shadow:0 0 5px var(--blue-bright); position: relative; overflow: hidden;
+  }
+  .nav-cta:hover, .btn-primary:hover{
+    background:var(--blue-bright);color:#000; box-shadow:0 0 30px var(--blue-bright);
+    text-shadow:none;transform:translateY(-2px);
+  }
+  .menu-toggle{display:none;font-size:22px;color:#fff;background:none;border:none;cursor:pointer}
+
+  /* Hero */
+  .hero{
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:100px 6vw 20px;position:relative;
+  }
+  .hero-badge {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--blue-glow); letter-spacing: 2px;
+    border: 1px solid var(--border); background: rgba(58, 157, 255, 0.1); padding: 8px 16px;
+    border-radius: 20px; margin-bottom: 30px; text-transform: uppercase; box-shadow: 0 0 15px rgba(58, 157, 255, 0.2);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .logo-display {
+    width: 100%; max-width: 800px; margin: 0 auto 40px; position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-display img {
+    width: 100%; display: block; z-index: 2;
+    animation: float 6s ease-in-out infinite, fadeInScale 1.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    filter: drop-shadow(0 0 50px rgba(58, 157, 255, 0.6));
+  }
+  .logo-display::before {
+    content: ""; position: absolute; width: 500px; height: 500px;
+    border: 1px solid rgba(58, 157, 255, 0.1); border-radius: 50%; z-index: 1; animation: spin 20s linear infinite;
+  }
+  .logo-display::after {
+    content: ""; position: absolute; width: 700px; height: 700px;
+    border: 1px dashed rgba(58, 157, 255, 0.05); border-radius: 50%; z-index: 1; animation: spin 30s linear infinite reverse;
+  }
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}
+  @keyframes fadeInScale{from{opacity:0;transform:scale(0.8)}to{opacity:1;transform:scale(1)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  
+  .hero h1{
+    font-size:clamp(40px,7vw,80px);font-weight:800;line-height:1;letter-spacing:-2px;
+    margin-bottom:24px;animation: fadeUp 1s ease-out 0.3s backwards;
+  }
+  .hero h1 .grad{
+    background:linear-gradient(90deg, #fff, var(--blue-glow));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    text-shadow:0 0 30px rgba(58, 157, 255, 0.5);
+  }
+  .hero p{
+    font-size:clamp(16px,2vw,20px);color:var(--muted);max-width:680px;margin:0 auto 40px;
+    animation: fadeUp 1s ease-out 0.5s backwards;
+  }
+  .hero-cta{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;animation: fadeUp 1s ease-out 0.7s backwards;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+  .btn-ghost{
+    background:var(--glass);color:#fff; border:1px solid rgba(255,255,255,0.1);
+    padding:14px 28px;border-radius:var(--radius);font-weight:600;font-size:12px;cursor:pointer;
+    font-family:'JetBrains Mono', monospace; text-decoration:none;display:inline-flex;align-items:center;gap:10px;
+    text-transform:uppercase;letter-spacing:2px;backdrop-filter:blur(5px); transition:all .3s;
+  }
+  .btn-ghost:hover{border-color:var(--blue-bright);color:var(--blue-glow);background:rgba(58, 157, 255, 0.1)}
+
+  .glass-panel {
+    background: var(--glass); backdrop-filter: blur(8px) saturate(120%); -webkit-backdrop-filter: blur(8px) saturate(120%);
+    border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.03);
+  }
+  .stats{max-width:900px;margin:0 auto;padding:0 6vw;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  .stat{text-align:center;padding:24px 16px;transition:all .3s;}
+  .stat:hover{border-color:var(--blue-bright);box-shadow:0 0 25px rgba(58, 157, 255, 0.2)}
+  .stat .num{font-size:36px;font-weight:700;color:#fff;text-shadow:0 0 15px var(--blue-bright)}
+  .stat .label{font-family:'JetBrains Mono',monospace;color:var(--muted);font-size:11px;margin-top:8px;letter-spacing:1px;text-transform:uppercase}
+
+  .section{padding:40px 6vw;max-width:1280px;margin:0 auto}
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace; color:var(--blue-glow);font-size:12px;font-weight:600;
+    letter-spacing:3px;text-transform:uppercase; display:inline-flex;align-items:center;gap:10px;margin-bottom:15px;
+  }
+  .eyebrow::before{content:"";width:30px;height:1px;background:var(--blue-bright);box-shadow:0 0 10px var(--blue-bright)}
+  .section h2{font-size:clamp(32px,5vw,56px);font-weight:700;letter-spacing:-1.5px;line-height:1.1;margin-bottom:15px;}
+  .section h2 .grad{color:var(--blue-glow);text-shadow:0 0 20px rgba(58, 157, 255, 0.4)}
+  .section .lead{color:var(--muted);font-size:18px;max-width:640px;margin-bottom:30px}
+
+  /* Slides */
+  .slider-wrap{position:relative;overflow:hidden;border-radius:var(--radius)}
+  .slider{display:flex;transition:transform .8s cubic-bezier(.7,.0,.2,1)}
+  .slide{
+    flex:0 0 100%;min-height:380px;position:relative; background:var(--glass);backdrop-filter:blur(8px);
+    border:1px solid var(--border);border-radius:var(--radius);overflow:hidden; padding:40px;
+    display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center;
+  }
+  .slide::before{content:"";position:absolute;top:-50%;right:-30%;width:600px;height:600px;background:radial-gradient(circle,rgba(58, 157, 255, 0.1),transparent 70%);pointer-events:none;}
+  .slide .icon-big{font-size:32px;width:70px;height:70px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius);background:rgba(58, 157, 255, 0.1);border:1px solid var(--border);color:var(--blue-glow);margin-bottom:24px;box-shadow:0 0 20px rgba(58, 157, 255, 0.1);}
+  .slide h3{font-size:36px;font-weight:700;margin-bottom:14px;letter-spacing:-1px}
+  .slide p{color:var(--muted);font-size:16px;margin-bottom:24px;line-height:1.6}
+  .slide ul{list-style:none;display:flex;flex-direction:column;gap:12px}
+  .slide ul li{display:flex;align-items:center;gap:12px;color:#a8c3ff;font-size:14px}
+  .slide ul li i{color:var(--blue-bright);text-shadow:0 0 10px var(--blue-bright)}
+  .slide .visual{position:relative;height:100%;min-height:250px;display:flex;align-items:center;justify-content:center;}
+  .slide .visual .ring{position:absolute;border-radius:50%;border:1px solid var(--border);}
+  .ring.r1{width:280px;height:280px;animation:spin 20s linear infinite}
+  .ring.r2{width:200px;height:200px;border-style:dashed;animation:spin 15s linear infinite reverse}
+  .ring.r3{width:120px;height:120px;animation:spin 10s linear infinite}
+  .slide .visual .center-icon{font-size:64px;color:var(--blue-bright);filter:drop-shadow(0 0 20px var(--blue-bright));z-index:2;}
+  .slide .visual .dot{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--blue-bright);box-shadow:0 0 15px var(--blue-bright);}
+  .slider-controls{display:flex;align-items:center;justify-content:space-between;margin-top:25px}
+  .dots{display:flex;gap:12px}
+  .dot-btn{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.2);border:none;cursor:pointer;transition:all .3s}
+  .dot-btn.active{background:var(--blue-bright);width:30px;border-radius:4px;box-shadow:0 0 10px var(--blue-bright)}
+  .arrows{display:flex;gap:12px}
+  .arrow{width:48px;height:48px;border-radius:50%;background:var(--glass);border:1px solid var(--border);color:#fff;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .3s;backdrop-filter:blur(5px);}
+  .arrow:hover{background:var(--blue-bright);color:#000;border-color:var(--blue-bright);box-shadow:0 0 20px var(--blue-bright)}
+
+  /* Services */
+  .services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+  .service{
+    padding:30px;border-radius:var(--radius);background:var(--glass);backdrop-filter:blur(8px);
+    border:1px solid var(--border);transition:all .4s;cursor:pointer;position:relative;overflow:hidden;
+  }
+  .service:hover{transform:translateY(-8px);border-color:var(--blue-bright);box-shadow:0 20px 40px rgba(0,0,0,0.5), 0 0 20px rgba(58, 157, 255, 0.2)}
+  .service .ico{width:50px;height:50px;border-radius:var(--radius);background:rgba(58, 157, 255, 0.1);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--blue-glow);border:1px solid var(--border);margin-bottom:20px;transition:all .3s;}
+  .service:hover .ico{box-shadow:0 0 15px var(--blue-bright); background:rgba(58, 157, 255, 0.2);}
+  .service h4{font-size:20px;font-weight:600;margin-bottom:10px}
+  .service p{color:var(--muted);font-size:14px;line-height:1.6}
+
+  /* Pricing */
+  .pricing-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+  .price-card {padding:36px 32px;border-radius:var(--radius);background:var(--glass);backdrop-filter:blur(8px);border:1px solid var(--border);display:flex;flex-direction:column;position:relative;overflow:hidden;transition:all .4s;}
+  .price-card:hover {transform:translateY(-8px);border-color:var(--blue-bright);box-shadow:0 20px 40px rgba(0,0,0,0.5), 0 0 20px rgba(58, 157, 255, 0.2)}
+  .price-card.featured {border:1px solid var(--blue-bright);box-shadow:0 0 30px rgba(58, 157, 255, 0.2);}
+  .badge {position:absolute;top:20px;right:20px;background:var(--blue-bright);color:#000;font-size:10px;font-weight:700;padding:5px 10px;border-radius:var(--radius);text-transform:uppercase;letter-spacing:1px;font-family:'JetBrains Mono',monospace;}
+  .price-card h4{font-size:18px;font-weight:600;margin-bottom:8px;color:var(--blue-glow);text-transform:uppercase;letter-spacing:2px;font-family:'JetBrains Mono',monospace;}
+  .price-card p{color:var(--muted);font-size:13px;margin-bottom:24px}
+  .price-val{font-size:48px;font-weight:700;letter-spacing:-1px;margin-bottom:6px;color:#fff;}
+  .price-val span{font-size:16px;font-weight:400;color:var(--muted)}
+  .price-features{list-style:none;margin:24px 0 30px;flex-grow:1}
+  .price-features li{display:flex;align-items:center;gap:10px;color:#a8c3ff;font-size:14px;margin-bottom:12px}
+  .price-features li i{color:var(--blue-bright);font-size:12px}
+  .price-features li.off{color:rgba(255,255,255,0.2);text-decoration:line-through}
+  .price-features li.off i{color:rgba(255,255,255,0.2)}
+  .price-card .btn{justify-content:center;width:100%}
+
+  /* About */
+  .about-wrap {display:grid;grid-template-columns:1.2fr 1fr;gap:60px;align-items:center;}
+  .about-text p{color:var(--muted);font-size:16px;margin-bottom:20px;line-height:1.7}
+  .about-visual {position:relative;min-height:350px;border-radius:var(--radius);background:radial-gradient(circle at 50% 50%, rgba(58, 157, 255, 0.1), transparent 70%);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .about-visual .core {width:100px;height:100px;border-radius:50%;background:var(--blue-bright);filter:blur(30px);animation:pulse 3s ease-in-out infinite;}
+  .about-visual .orbit {position:absolute;border: 1px solid var(--border);border-radius:50%;}
+  .orbit.o1{width:250px;height:250px;animation:spin 15s linear infinite}
+  .orbit.o2{width:350px;height:350px;border-style:dashed;animation:spin 25s linear infinite reverse}
+  .orbit-dot {position:absolute;width:10px;height:10px;border-radius:50%;background:var(--blue-bright);box-shadow:0 0 15px var(--blue-bright);top:50%;left:50%;transform-origin:0 0;}
+
+  /* FAQ */
+  .faq-list{max-width:850px;margin:0 auto}
+  .faq-item{border-bottom:1px solid var(--border);overflow:hidden;}
+  .faq-q{padding:20px 0;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:17px;font-weight:500;transition:color .3s;}
+  .faq-q:hover{color:var(--blue-glow)}
+  .faq-q i{font-size:16px;transition:transform .3s;color:var(--blue-bright)}
+  .faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease;}
+  .faq-a p{padding-bottom:20px;color:var(--muted);font-size:15px;line-height:1.6}
+  .faq-item.active .faq-q i{transform:rotate(45deg)}
+  .faq-item.active .faq-a{max-height:300px}
+
+  /* Contact */
+  .contact-wrap{
+    background:var(--glass);backdrop-filter:blur(8px) saturate(120%);
+    border:1px solid var(--border);border-radius:var(--radius);padding:40px;
+    display:grid;grid-template-columns:1fr 1.2fr;gap:50px;position:relative;overflow:hidden;
+  }
+  .contact-wrap::before{content:"";position:absolute;top:-100px;right:-100px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(58, 157, 255, 0.1),transparent 70%);}
+  .contact-info{position:relative;z-index:2}
+  .contact-info h3{font-size:32px;font-weight:700;margin-bottom:16px;letter-spacing:-1px}
+  .contact-info p{color:var(--muted);margin-bottom:30px;font-size:15px}
+  .info-item{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+  .info-item .ico{width:44px;height:44px;border-radius:var(--radius);background:rgba(58, 157, 255, 0.1);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--blue-glow);}
+  .info-item .lbl{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+  .info-item .val{font-size:15px;font-weight:600}
+
+  .form{display:flex;flex-direction:column;gap:16px;position:relative;z-index:2}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .field label{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:1px}
+  .field input,.field select,.field textarea{
+    width:100%;padding:14px 16px;background:rgba(0,0,0,0.7);
+    border:1px solid var(--border);border-radius:var(--radius);color:#fff;font-family:inherit;font-size:14px;transition:all .3s;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--blue-bright);box-shadow:0 0 15px rgba(58, 157, 255, 0.2);}
+  .field textarea{resize:vertical;min-height:110px;font-family:inherit}
+  .field select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233A9DFF' stroke-width='2'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");background-repeat:no-repeat;background-position:right 14px center;background-size:16px}
+  .form button{margin-top:8px;padding:16px;border-radius:var(--radius);background:transparent;color:var(--blue-glow);border:1px solid var(--blue-bright);cursor:pointer;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:2px;font-family:'JetBrains Mono',monospace;box-shadow:0 0 10px rgba(58, 157, 255, 0.2), inset 0 0 10px rgba(58, 157, 255, 0.1);transition:all .3s;display:flex;align-items:center;justify-content:center;gap:10px;text-shadow:0 0 5px var(--blue-bright);}
+  .form button:hover{background:var(--blue-bright);color:#000;box-shadow:0 0 25px var(--blue-bright);text-shadow:none}
+
+  /* Footer */
+  footer{padding:50px 6vw 30px;border-top:1px solid var(--border);background:rgba(0,3,8,0.85);margin-top:40px;}
+  .footer-inner{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:30px}
+  .footer-inner h6{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;margin-bottom:18px;color:#fff;text-transform:uppercase;letter-spacing:2px}
+  .footer-inner ul{list-style:none}
+  .footer-inner ul li{margin-bottom:10px}
+  .footer-inner ul a{color:var(--muted);font-size:13px;text-decoration:none;transition:color .3s;cursor:pointer}
+  .footer-inner ul a:hover{color:var(--blue-glow)}
+  .footer-bottom{max-width:1280px;margin:0 auto;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}
+  .socials{display:flex;gap:12px}
+  .socials a{width:36px;height:36px;border-radius:50%;background:var(--glass);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);transition:all .3s;text-decoration:none}
+  .socials a:hover{background:var(--blue-bright);color:#000;border-color:var(--blue-bright);box-shadow:0 0 15px var(--blue-bright)}
+
+  .reveal{opacity:0;transform:translateY(40px);transition:all 1s cubic-bezier(.2,.6,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+  .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(120px);background:rgba(0,3,8,0.95);backdrop-filter:blur(10px);color:var(--blue-glow);padding:14px 24px;border:1px solid var(--blue-bright);border-radius:var(--radius);font-size:14px;font-weight:600;box-shadow:0 0 30px rgba(58, 157, 255, 0.4);z-index:1000;transition:transform .5s cubic-bezier(.2,.8,.2,1);display:flex;align-items:center;gap:10px;text-shadow:0 0 5px var(--blue-bright);}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+
+  /* Admin */
+  #admin-dashboard { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 9998; display: none; overflow: hidden; }
+  #admin-dashboard.active { display: flex; }
+  #admin-login { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; flex-direction: column; padding: 20px; }
+  .login-card { background: rgba(3, 6, 10, 0.9); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: var(--radius); padding: 40px; width: 100%; max-width: 400px; box-shadow: 0 0 40px rgba(58, 157, 255, 0.15); position: relative; overflow: hidden; }
+  .login-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: linear-gradient(90deg, transparent, var(--blue-bright), transparent); box-shadow: 0 0 10px var(--blue-bright); }
+  .login-icon { width: 60px; height: 60px; border-radius: 50%; background: rgba(58, 157, 255, 0.1); border: 1px solid var(--blue-bright); display: flex; align-items: center; justify-content: center; color: var(--blue-glow); font-size: 24px; margin: 0 auto 24px; box-shadow: 0 0 20px rgba(58, 157, 255, 0.2); }
+  .login-card h3 { font-family: 'JetBrains Mono', monospace; text-align: center; font-size: 18px; letter-spacing: 2px; text-transform: uppercase; color: var(--blue-glow); margin-bottom: 8px; text-shadow: 0 0 10px var(--blue-bright); }
+  .login-card p { text-align: center; color: var(--muted); font-size: 12px; margin-bottom: 30px; font-family: 'JetBrains Mono', monospace; }
+  .login-card .field { margin-bottom: 16px; }
+  .login-card .admin-btn { width: 100%; justify-content: center; margin-top: 10px; }
+  #admin-main-container { display: none; width: 100%; height: 100%; flex-direction: row; }
+  #admin-main-container.active { display: flex; }
+  .admin-sidebar { width: 260px; height: 100%; background: rgba(0,3,8,0.98); backdrop-filter: blur(15px); border-right: 1px solid var(--border); padding: 30px 0; display: flex; flex-direction: column; }
+  .admin-logo { padding: 0 24px 30px; font-size: 14px; font-weight: 700; color: var(--blue-glow); text-transform: uppercase; letter-spacing: 2px; text-shadow: 0 0 10px var(--blue-bright); border-bottom: 1px solid var(--border); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; font-family: 'JetBrains Mono', monospace; }
+  .admin-nav { flex-grow: 1; display: flex; flex-direction: column; gap: 5px; padding: 0 15px; }
+  .admin-nav-item { padding: 12px 15px; border-radius: var(--radius); color: var(--muted); cursor: pointer; transition: all .3s; display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; font-family: 'JetBrains Mono', monospace; }
+  .admin-nav-item i { width: 20px; text-align: center; }
+  .admin-nav-item:hover { background: rgba(58, 157, 255, 0.1); color: #fff; }
+  .admin-nav-item.active { background: transparent; color: var(--blue-glow); border: 1px solid var(--blue-bright); box-shadow: 0 0 10px rgba(58, 157, 255, 0.2); }
+  .admin-main { flex-grow: 1; overflow-y: auto; padding: 40px; }
+  .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+  .admin-header h2 { font-size: 28px; font-weight: 700; letter-spacing: -1px; text-shadow: 0 0 15px rgba(58, 157, 255, 0.4); }
+  .admin-header-actions { display: flex; gap: 12px; }
+  .exit-admin, .logout-btn { background: transparent; border: 1px solid var(--border); color: #fff; padding: 10px 20px; border-radius: var(--radius); cursor: pointer; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px; transition: all .3s; text-transform: uppercase; letter-spacing: 1px; font-family: 'JetBrains Mono', monospace; }
+  .exit-admin:hover { background: rgba(255,0,0,0.1); border-color: rgba(255,0,0,0.5); color: #ff4d4d; }
+  .logout-btn:hover { background: rgba(255, 165, 0, 0.1); border-color: rgba(255, 165, 0, 0.5); color: #ffa500; }
+  .admin-view { display: none; }
+  .admin-view.active { display: block; }
+  .admin-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 40px; }
+  .stat-card { background: var(--glass); backdrop-filter: blur(10px); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+  .stat-card .ico { width: 40px; height: 40px; border-radius: var(--radius); background: rgba(58, 157, 255, 0.1); display: flex; align-items:center; justify-content: center; color: var(--blue-glow); margin-bottom: 16px; border: 1px solid var(--border); }
+  .stat-card h4 { font-size: 28px; font-weight: 700; margin-bottom: 4px; color: #fff; }
+  .stat-card span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-family: 'JetBrains Mono', monospace; }
+  .chart-container { background: var(--glass); backdrop-filter: blur(10px); border: 1px solid var(--border); border-radius: var(--radius); padding: 30px; }
+  .chart-bars { display: flex; align-items: flex-end; gap: 15px; height: 250px; margin-top: 30px; }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; height: 100%; justify-content: flex-end; }
+  .bar { width: 100%; background: linear-gradient(180deg, var(--blue-bright), transparent); border-bottom: 1px solid var(--blue-bright); transition: height 1s ease; position: relative; box-shadow:0 0 10px var(--blue-bright); }
+  .bar span { position: absolute; top: -25px; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 600; color: var(--blue-glow); font-family: 'JetBrains Mono', monospace; }
+  .bar-col label { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  .admin-table-wrap { background: var(--glass); backdrop-filter: blur(10px); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  table.admin-table { width: 100%; border-collapse: collapse; }
+  .admin-table th, .admin-table td { padding: 16px 20px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .admin-table th { color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: 11px; letter-spacing: 1px; background: rgba(0,0,0,0.2); font-family: 'JetBrains Mono', monospace; }
+  .admin-table tr:last-child td { border-bottom: none; }
+  .action-btn { background: transparent; border: 1px solid var(--border); color: #fff; width: 30px; height: 30px; border-radius: var(--radius); cursor: pointer; transition: all .3s; margin-right: 5px; font-size: 12px; }
+  .action-btn:hover { background: var(--blue-bright); color: #000; border-color: var(--blue-bright); box-shadow: 0 0 10px var(--blue-bright); }
+  .admin-form-group { background: var(--glass); backdrop-filter: blur(10px); border: 1px solid var(--border); border-radius: var(--radius); padding: 30px; margin-bottom: 24px; }
+  .admin-form-group h4 { margin-bottom: 20px; font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: var(--blue-glow); font-family: 'JetBrains Mono', monospace; }
+  .admin-input { width: 100%; padding: 12px 16px; background: rgba(0,0,0,0.7); border: 1px solid var(--border); border-radius: var(--radius); color: #fff; font-family: inherit; font-size: 14px; margin-bottom: 12px; transition: all .3s; }
+  .admin-input:focus { outline: none; border-color: var(--blue-bright); box-shadow: 0 0 10px rgba(58, 157, 255, 0.2); }
+  .admin-btn { background: transparent; color: var(--blue-glow); border: 1px solid var(--blue-bright); padding: 12px 24px; border-radius: var(--radius); cursor: pointer; font-weight: 600; font-size: 12px; display: inline-flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 10px rgba(58, 157, 255, 0.2); transition: all .3s; font-family: 'JetBrains Mono', monospace; }
+  .admin-btn:hover { background: var(--blue-bright); color: #000; box-shadow: 0 0 20px var(--blue-bright); }
+  .manage-list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; }
+  .manage-list-item .info h5 { font-size: 14px; margin: 0; color: #fff; }
+  .manage-list-item .info p { font-size: 12px; color: var(--muted); margin: 0; }
+  .delete-btn { background: transparent; color: #ff4d4d; border: 1px solid rgba(255,0,0,0.3); padding: 6px 12px; border-radius: var(--radius); cursor: pointer; font-size: 11px; text-transform: uppercase; font-family: 'JetBrains Mono', monospace; }
+  .delete-btn:hover { background: rgba(255,0,0,0.2); box-shadow: 0 0 10px rgba(255,0,0,0.2); }
+
+  /* Parts Finder Styles */
+  .part-item { background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+  .part-info h5 { font-size: 14px; color: #fff; margin-bottom: 4px; }
+  .part-info span { font-size: 12px; color: var(--muted); }
+  .part-link { font-size: 12px; color: #fff; background: var(--blue-bright); padding: 8px 12px; border-radius: 4px; text-decoration: none; font-family: 'JetBrains Mono', monospace; transition: all .3s; }
+  .part-link:hover { background: #fff; color: var(--blue-bright); }
+
+  @media (max-width:900px){
+    nav .inner { flex-wrap: wrap; }
+    .nav-cta { order: 2; }
+    .menu-toggle { display:block; order: 3; }
+    .nav-links{ display: none; flex-direction: column; width: 100%; gap: 15px; padding: 15px 0; margin-top: 15px; border-top: 1px solid var(--border); order: 4; }
+    .nav-links.show { display: flex; }
+    .nav-links a { padding: 5px 0; }
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .slide{grid-template-columns:1fr;padding:30px;min-height:auto}
+    .slide .visual{min-height:200px;margin-top:20px}
+    .services-grid, .pricing-grid{grid-template-columns:1fr}
+    .about-wrap{grid-template-columns:1fr}
+    .contact-wrap{grid-template-columns:1fr;padding:30px}
+    .footer-inner{grid-template-columns:1fr 1fr}
+    .admin-stats-grid { grid-template-columns: repeat(2, 1fr); }
+    #admin-dashboard { flex-direction: column; }
+    .admin-sidebar { width: 100%; height: auto; flex-direction: row; overflow-x: auto; padding: 15px; }
+    .admin-nav { flex-direction: row; }
+    .admin-logo { display: none; }
+    .admin-main { padding: 20px; }
+    table.admin-table { font-size: 12px; }
+    .admin-table th, .admin-table td { padding: 10px; }
+    .admin-form-group { padding: 20px; }
+    #admin-dropdowns > div, #admin-emails > div, #admin-parts > div { grid-template-columns: 1fr !important; }
+    .part-item { flex-direction: column; align-items: flex-start; gap: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-content">
+    <div class="loader-logo">Welcome to V.P.R</div>
+    <div class="ecg-loader">
+      <svg viewBox="0 0 300 60" preserveAspectRatio="none">
+        <path d="M0 30 L50 30 L60 30 L70 10 L80 50 L90 20 L100 30 L150 30 L160 30 L170 5 L180 55 L190 25 L200 30 L300 30" />
+      </svg>
+    </div>
+  </div>
+  <div class="scan-beam"></div>
+</div>
+
+<canvas id="particle-canvas"></canvas>
+
+<nav>
+  <div class="inner">
+    <a href="#home" class="logo"><span class="pulse"></span>VIRAL PULSE REPAIRS</a>
+    <!-- Added onclick to close dropdown when a link is clicked -->
+    <ul class="nav-links" onclick="this.classList.remove('show')">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a href="#request" class="nav-cta"><i class="fa-solid fa-bolt"></i>Request Repair</a>
+    <button class="menu-toggle" onclick="document.querySelector('.nav-links').classList.toggle('show')"><i class="fa-solid fa-bars"></i></button>
+  </div>
+</nav>
+
+<section class="hero" id="home">
+  <div class="hero-badge"><i class="fa-solid fa-heart-pulse"></i> Always Free Diagnostics</div>
+  <div class="logo-display">
+    <img src="https://z-cdn-media.chatglm.cn/files/f9ffd4e4-3b4d-4e1c-a051-6755f5bf9d9f.png?auth_key=1883747784-f9b9fae736d34723886b15f26714a4d8-0-07c6a0e22edf257e10a3a29e8f0b4704" alt="Viral Pulse Repairs Hero Image">
+  </div>
+  <h1>Your Tech, <span class="grad">Reborn</span>.<br>Precision Repair, Future-Ready.</h1>
+  <p>From cracked screens to fried motherboards, I bring silicon back to life — fast, certified, and unmistakably sleek. Every repair starts with a comprehensive, completely free diagnostic.</p>
+  <div class="hero-cta">
+    <a href="#request" class="btn-primary"><i class="fa-solid fa-wrench"></i>Online Repair Request</a>
+    <a href="#services" class="btn-ghost"><i class="fa-solid fa-circle-play"></i>Explore Services</a>
+  </div>
+</section>
+
+<div class="ticker-wrap">
+  <div class="ticker">
+    <span><i class="fa-solid fa-heart-pulse"></i> Free Diagnostics</span>
+    <span><i class="fa-solid fa-microchip"></i> Component Level Repair</span>
+    <span><i class="fa-solid fa-bolt"></i> Fast Turnaround</span>
+    <span><i class="fa-solid fa-database"></i> Cleanroom Data Recovery</span>
+    <span><i class="fa-solid fa-heart-pulse"></i> Free Diagnostics</span>
+    <span><i class="fa-solid fa-microchip"></i> Component Level Repair</span>
+    <span><i class="fa-solid fa-bolt"></i> Fast Turnaround</span>
+    <span><i class="fa-solid fa-database"></i> Cleanroom Data Recovery</span>
+  </div>
+</div>
+
+<div class="pulse-divider"></div>
+
+<section class="section" style="padding-top:20px; padding-bottom: 20px;">
+  <div class="stats">
+    <div class="stat glass-panel reveal"><div class="num" data-count="20">0</div><div class="label">+ Years Experience</div></div>
+    <div class="stat glass-panel reveal"><div class="num" style="font-size: 36px;">$0</div><div class="label">Free Diagnostics</div></div>
+    <div class="stat glass-panel reveal"><div class="num" style="font-size: 36px;">No Fix</div><div class="label">No Fee Policy</div></div>
+  </div>
+</section>
+
+<section class="section" id="slides" style="padding-top: 20px;">
+  <div class="reveal">
+    <span class="eyebrow">Signature Services</span>
+    <h2>Built for the <span class="grad">modern machine</span></h2>
+    <p class="lead">Four pillars of expertise. One philosophy: repair with surgical precision, restore to factory glory.</p>
+  </div>
+  <div class="slider-wrap reveal">
+    <div class="slider" id="slider"></div>
+    <div class="slider-controls">
+      <div class="dots" id="dots"></div>
+      <div class="arrows">
+        <button class="arrow" onclick="move(-1)"><i class="fa-solid fa-arrow-left"></i></button>
+        <button class="arrow" onclick="move(1)"><i class="fa-solid fa-arrow-right"></i></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="pulse-divider"></div>
+
+<section class="section" id="services">
+  <div class="reveal">
+    <span class="eyebrow">Full Spectrum</span>
+    <h2>Every fix, <span class="grad">under one roof</span></h2>
+    <p class="lead">Laptops, desktops, custom rigs, and workstations — I speak every dialect of silicon.</p>
+  </div>
+  <div class="services-grid" id="services-grid-display"></div>
+</section>
+
+<section class="section" id="pricing">
+  <div class="reveal" style="text-align:center;max-width:700px;margin:0 auto 40px">
+    <span class="eyebrow" style="justify-content:center">Transparent Pricing</span>
+    <h2>Simple rates, <span class="grad">expert hands</span></h2>
+    <p class="lead" style="margin-left:auto;margin-right:auto">No hidden fees. Just honest, upfront pricing for top-tier tech expertise. Every visit starts with a free diagnostic.</p>
+  </div>
+  <div class="pricing-grid" id="pricing-grid-display"></div>
+  <p style="text-align:center;margin-top:30px;color:var(--muted);font-size:13px">* Parts are billed separately at cost plus 10%. You approve all part costs before repair begins.</p>
+</section>
+
+<div class="pulse-divider"></div>
+
+<section class="section" id="about">
+  <div class="about-wrap">
+    <div class="about-text reveal">
+      <span class="eyebrow">About Viral Pulse</span>
+      <h2>Expertise meets <span class="grad">genuine care</span></h2>
+      <p>Viral Pulse Repairs is run by me, a self-employed computer repair technician with over 20 years of hands-on experience in both hardware and software. What started as a passion for fixing tech has grown into a full-time commitment to helping people get their digital lives back on track.</p>
+      <p>I don't just swap parts and run automated tools. I take the time to properly diagnose the root cause of your issue, explain what's going on in plain, friendly language, and provide honest solutions. From cracked screens and sluggish operating systems to complex data recovery, I treat every device as if it were my own.</p>
+      <p>My goal isn't just to fix computers; it's to build lasting bonds with my customers. I strive to provide a professional, friendly service that takes the stress out of tech troubles. When you come to Viral Pulse, you're not just another ticket number—you're a neighbor, and I'm here to help.</p>
+    </div>
+    <div class="about-visual reveal">
+      <div class="core"></div>
+      <div class="orbit o1"><div class="orbit-dot" style="transform:translate(125px, -5px)"></div></div>
+      <div class="orbit o2"><div class="orbit-dot" style="transform:translate(175px, -5px);width:8px;height:8px"></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="pulse-divider"></div>
+
+<section class="section" id="faq">
+  <div class="reveal" style="text-align:center;max-width:700px;margin:0 auto 40px">
+    <span class="eyebrow" style="justify-content:center">Questions</span>
+    <h2>Frequently <span class="grad">asked</span></h2>
+  </div>
+  <div class="faq-list reveal">
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">How long does a typical repair take? <i class="fa-solid fa-plus"></i></div>
+      <div class="faq-a"><p>Most standard repairs (screen replacements, battery swaps, virus removal) are completed within 24-48 hours. Complex motherboard diagnostics and data recovery may take 3-5 days depending on parts availability.</p></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Is the diagnostic really free? <i class="fa-solid fa-plus"></i></div>
+      <div class="faq-a"><p>Yes! I offer a comprehensive hardware and software diagnostic completely free of charge. I will identify the root cause of your issue and provide an upfront repair quote before any work begins. If you choose not to proceed, you pay nothing.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="contact">
+  <div class="contact-wrap reveal" id="request">
+    <div class="contact-info">
+      <span class="eyebrow">Get Started</span>
+      <h3>Online Repair Request</h3>
+      <p>Tell me what's broken. I'll tell you how I'll bring it back. Submit your details and I will reach out within 30 minutes during business hours.</p>
+      <div class="info-item"><div class="ico"><i class="fa-solid fa-phone"></i></div><div><div class="lbl">Phone</div><div class="val">919-916-7145</div></div></div>
+      <div class="info-item"><div class="ico"><i class="fa-solid fa-envelope"></i></div><div><div class="lbl">Email</div><div class="val">ViralPulseRepairs@gmail.com</div></div></div>
+      <div class="info-item"><div class="ico"><i class="fa-solid fa-clock"></i></div><div><div class="lbl">Hours</div><div class="val">Mon-Sat · 9AM — 6PM</div></div></div>
+    </div>
+    <form class="form" id="repairForm" onsubmit="submitRepairRequest(event)">
+      <div class="form-row">
+        <div class="field"><label>Full Name</label><input type="text" name="name" placeholder="Alex Carter" required></div>
+        <div class="field"><label>Phone</label><input type="tel" name="phone" placeholder="+1 415 000 0000" required></div>
+      </div>
+      <div class="field"><label>Email</label><input type="email" name="email" placeholder="alex@example.com" required></div>
+      <div class="form-row">
+        <div class="field"><label>Device Type</label>
+          <select name="device" id="device-select" required>
+            <option value="">Select…</option>
+          </select>
+        </div>
+        <div class="field"><label>Make (Brand)</label>
+          <select name="make" id="make-select" required>
+            <option value="">Select…</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Model</label><input type="text" name="model" placeholder="e.g., XPS 15 9520" required></div>
+        <div class="field"><label>Service Needed</label>
+          <select name="service" required id="service-select">
+            <option value="">Select…</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Describe the Issue</label><textarea name="issue" placeholder="Tell me what's happening with your device — symptoms, when it started, anything you've tried…" required></textarea></div>
+      <button type="submit"><i class="fa-solid fa-paper-plane"></i>Submit Repair Request</button>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <a href="#home" class="logo" style="margin-bottom:18px"><span class="pulse"></span>VIRAL PULSE REPAIRS</a>
+      <p style="color:var(--muted);font-size:14px;max-width:340px;margin-top:14px;line-height:1.6">Precision repair for the devices that power your life. Certified technician, premium parts, future-ready service.</p>
+    </div>
+    <div><h6>Services</h6><ul><li><a href="#services">PC Repair</a></li><li><a href="#services">Data Recovery</a></li><li><a href="#services">Screen Replacement</a></li><li><a href="#services">Performance Tuning</a></li></ul></div>
+    <div><h6>Company</h6><ul><li><a href="#about">About Me</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+    <div><h6>Support</h6><ul>
+      <li><a href="#contact">Request Repair</a></li>
+      <li><a>Track Order</a></li>
+      <li><a onclick="openAdmin()" style="cursor:pointer;color:var(--blue-glow); text-shadow: 0 0 5px var(--blue-bright);">Admin Portal Login</a></li>
+    </ul></div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 Viral Pulse Repairs. All systems operational.</span>
+    <div class="socials">
+      <a href="#" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+      <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+      <a href="#" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+      <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+    </div>
+  </div>
+</footer>
+
+<div id="admin-dashboard">
+  <div id="admin-login">
+    <div class="login-card">
+      <div class="login-icon"><i class="fa-solid fa-shield-halved"></i></div>
+      <h3>Admin Portal</h3>
+      <p>Authorized Personnel Only</p>
+      <form onsubmit="loginAdmin(event)">
+        <div class="field">
+          <label>Username</label>
+          <input type="text" id="admin-user" class="admin-input" placeholder="Enter username" required>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="admin-pass" class="admin-input" placeholder="Enter password" required>
+        </div>
+        <button type="submit" class="admin-btn"><i class="fa-solid fa-right-to-bracket"></i> Authenticate</button>
+      </form>
+      <div style="text-align:center; margin-top: 20px;">
+        <button class="exit-admin" onclick="closeAdmin()"><i class="fa-solid fa-arrow-left"></i> Back to Website</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="admin-main-container">
+    <aside class="admin-sidebar">
+      <div class="admin-logo"><span class="pulse" style="background:var(--blue-bright);box-shadow:0 0 10px var(--blue-bright);width:8px;height:8px;border-radius:50%"></span> V PULSE ADMIN</div>
+      <div class="admin-nav">
+        <div class="admin-nav-item active" onclick="showAdminView('analytics', this)"><i class="fa-solid fa-chart-line"></i> Analytics</div>
+        <div class="admin-nav-item" onclick="showAdminView('tickets', this)"><i class="fa-solid fa-ticket"></i> Repair Requests</div>
+        <div class="admin-nav-item" onclick="showAdminView('parts', this)"><i class="fa-solid fa-magnifying-glass-dollar"></i> Parts Finder</div>
+        <div class="admin-nav-item" onclick="showAdminView('pricing', this)"><i class="fa-solid fa-tags"></i> Pricing Tiers</div>
+        <div class="admin-nav-item" onclick="showAdminView('dropdowns', this)"><i class="fa-solid fa-list-check"></i> Form Options</div>
+        <div class="admin-nav-item" onclick="showAdminView('emails', this)"><i class="fa-solid fa-envelope"></i> Send Emails</div>
+      </div>
+    </aside>
+    <main class="admin-main">
+      <div class="admin-header">
+        <h2 id="admin-title">Dashboard Analytics</h2>
+        <div class="admin-header-actions">
+          <button class="logout-btn" onclick="logoutAdmin()"><i class="fa-solid fa-power-off"></i> Logout</button>
+          <button class="exit-admin" onclick="closeAdmin()"><i class="fa-solid fa-arrow-left"></i> Back to Website</button>
+        </div>
+      </div>
+
+      <div class="admin-view active" id="admin-analytics">
+        <div class="admin-stats-grid">
+          <div class="stat-card"><div class="ico"><i class="fa-solid fa-dollar-sign"></i></div><h4>$12,450</h4><span>Revenue This Month</span></div>
+          <div class="stat-card"><div class="ico"><i class="fa-solid fa-wrench"></i></div><h4>42</h4><span>Active Repairs</span></div>
+          <div class="stat-card"><div class="ico"><i class="fa-solid fa-check-circle"></i></div><h4>156</h4><span>Completed This Month</span></div>
+          <div class="stat-card"><div class="ico"><i class="fa-solid fa-clock"></i></div><h4>18hr</h4><span>Avg Turnaround</span></div>
+        </div>
+        <div class="chart-container">
+          <h4>Weekly Repair Volume</h4>
+          <div class="chart-bars">
+            <div class="bar-col"><div class="bar" style="height: 40%"><span>12</span></div><label>Mon</label></div>
+            <div class="bar-col"><div class="bar" style="height: 65%"><span>19</span></div><label>Tue</label></div>
+            <div class="bar-col"><div class="bar" style="height: 50%"><span>15</span></div><label>Wed</label></div>
+            <div class="bar-col"><div class="bar" style="height: 85%"><span>26</span></div><label>Thu</label></div>
+            <div class="bar-col"><div class="bar" style="height: 95%"><span>30</span></div><label>Fri</label></div>
+            <div class="bar-col"><div class="bar" style="height: 70%"><span>22</span></div><label>Sat</label></div>
+            <div class="bar-col"><div class="bar" style="height: 20%"><span>6</span></div><label>Sun</label></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-view" id="admin-tickets">
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Ticket ID</th><th>Customer</th><th>Device</th><th>Issue</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="tickets-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Parts Finder View -->
+      <div class="admin-view" id="admin-parts">
+        <div class="admin-form-group">
+          <h4>Find Replacement Parts</h4>
+          <div class="form-row">
+            <input type="text" id="parts-make" class="admin-input" placeholder="Make (e.g. Dell)">
+            <input type="text" id="parts-model" class="admin-input" placeholder="Model (e.g. XPS 15 9520)">
+          </div>
+          <input type="text" id="parts-search" class="admin-input" placeholder="Part Name or Part Number (e.g. LCD Cable, 0W2W5V)" style="margin-bottom: 15px;">
+          <button class="admin-btn" onclick="findParts()"><i class="fa-solid fa-search"></i> Search Parts</button>
+        </div>
+        <div id="parts-results"></div>
+      </div>
+
+      <div class="admin-view" id="admin-pricing">
+        <div class="admin-form-group">
+          <h4>Edit Pricing Tiers</h4>
+          <div id="manage-pricing-list"></div>
+        </div>
+      </div>
+
+      <div class="admin-view" id="admin-dropdowns">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));gap:24px">
+          <div class="admin-form-group">
+            <h4>Device Types</h4>
+            <input type="text" id="new-device-type" class="admin-input" placeholder="Add new device type (e.g. Tablet)">
+            <button class="admin-btn" onclick="addDeviceType()"><i class="fa-solid fa-plus"></i> Add Type</button>
+            <div id="manage-device-types-list" style="margin-top: 20px;"></div>
+          </div>
+          <div class="admin-form-group">
+            <h4>Makes (Brands)</h4>
+            <input type="text" id="new-make" class="admin-input" placeholder="Add new brand (e.g. Google)">
+            <button class="admin-btn" onclick="addMake()"><i class="fa-solid fa-plus"></i> Add Make</button>
+            <div id="manage-makes-list" style="margin-top: 20px;"></div>
+          </div>
+          <div class="admin-form-group">
+            <h4>Services Needed</h4>
+            <input type="text" id="new-svc-name" class="admin-input" placeholder="Service Name (e.g. GPU Replacement)">
+            <input type="text" id="new-svc-desc" class="admin-input" placeholder="Short Description">
+            <button class="admin-btn" onclick="addService()"><i class="fa-solid fa-plus"></i> Add Service</button>
+            <div id="manage-services-list" style="margin-top: 20px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-view" id="admin-emails">
+        <div style="display:grid;grid-template-columns:1fr 2fr;gap:24px">
+          <div class="admin-form-group">
+            <h4>Email Address List</h4>
+            <input type="email" id="new-email-addr" class="admin-input" placeholder="Add customer email address">
+            <button class="admin-btn" onclick="addEmailAddr()"><i class="fa-solid fa-plus"></i> Add Email</button>
+            <div id="manage-emails-list" style="margin-top: 20px;"></div>
+          </div>
+          <div class="admin-form-group">
+            <h4>Send Customer Email</h4>
+            <select id="email-customer" class="admin-input"></select>
+            <button class="admin-btn" onclick="insertAutoMessage()" style="margin-bottom: 15px; width: 100%; justify-content: center;">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Insert Auto-Thank You Message
+            </button>
+            <input type="text" id="email-subject" class="admin-input" placeholder="Subject">
+            <textarea id="email-body" class="admin-input" style="min-height:180px" placeholder="Type your message..."></textarea>
+            <button class="admin-btn" onclick="sendEmail()"><i class="fa-solid fa-paper-plane"></i> Send Email</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast"><i class="fa-solid fa-circle-check"></i><span id="toastMsg">Action successful!</span></div>
+
+<script>
+  let tickets = [
+    { id: 'VP-1042', customer: 'Marcus T.', email: 'marcus@example.com', device: 'Custom Gaming Rig', make: 'Custom / Self-Built', model: 'NZXT H510', issue: 'Water leak, motherboard dead', status: 'In Progress' },
+    { id: 'VP-1041', customer: 'Sarah L.', email: 'sarah@example.com', device: 'Workstation', make: 'Apple', model: 'Mac Pro 2019', issue: 'Failed RAID, need data recovery', status: 'Received' },
+    { id: 'VP-1040', customer: 'David R.', email: 'david@example.com', device: 'Laptop (PC)', make: 'Dell', model: 'XPS 15 9520', issue: 'Cracked screen', status: 'Completed' }
+  ];
+
+  let services = [
+    { name: 'Laptop Repair', desc: 'All brands serviced. Hinges, screens, charging ports, keyboards — restored to factory feel.' },
+    { name: 'Desktop', desc: 'Custom builds, gaming rigs, workstations. Cable management, cooling, full system overhaul.' },
+    { name: 'Virus Removal', desc: 'Deep malware eradication, OS hardening, security setup. Your machine, fortified.' }
+  ];
+
+  let pricing = [
+    { tier: 'Basic Diagnostic', price: '$0', period: '/free', desc: 'Perfect for identifying unknown issues. Completely free of charge.' },
+    { tier: 'Standard Repair', price: '$99', period: '/flat', desc: 'Covers most common fixes and labor.', featured: true },
+    { tier: 'Pulse Premium', price: '$199', period: '/yr', desc: 'For businesses and power users.' }
+  ];
+
+  let deviceTypes = ['Laptop (PC)', 'Desktop', 'Custom Gaming Rig', 'Workstation / Server', 'Gaming Console', 'Other'];
+  let makes = ['Custom / Self-Built', 'Dell', 'HP', 'Lenovo', 'ASUS', 'Acer', 'MSI', 'Apple', 'Razer', 'Samsung', 'Microsoft', 'Other'];
+  let emailList = ['marcus@example.com', 'sarah@example.com', 'david@example.com'];
+
+  let slidesData = [
+    { icon: 'fa-microchip', title: 'Hardware Diagnostics', desc: 'Deep-level board analysis using oscilloscope precision. I find the fault others miss — every capacitor, every trace, every chip. Free for all customers.', list: ['Component-level inspection', 'Thermal & voltage profiling', 'Same-day diagnostic report'] },
+    { icon: 'fa-display', title: 'Screen Replacement', desc: 'High-resolution panels calibrated to factory color accuracy. Your display, reborn pixel-perfect, whether laptop or desktop monitor.', list: ['Premium panel sourcing', 'Color calibration included', 'Pixel-perfect finish'] },
+    { icon: 'fa-shield-halved', title: 'Data Recovery', desc: 'Crashed drive? Failed SSD? My cleanroom recovery pulls your data back from the void — 96% success rate, fully confidential.', list: ['Cleanroom environment', 'Encrypted transfer', 'No-recovery, no-fee policy'] },
+    { icon: 'fa-bolt', title: 'Performance Tuning', desc: 'Thermal repaste, SSD upgrade, RAM expansion, OS optimization. I squeeze every drop of speed from your machine.', list: ['Liquid metal repaste', 'NVMe SSD upgrades', 'Benchmark reports'] }
+  ];
+
+  window.addEventListener('load', () => {
+    setTimeout(() => { document.getElementById('loader').classList.add('hidden'); }, 2500);
+  });
+
+  const canvas = document.getElementById('particle-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = []; let pulses = [];
+  
+  function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  resizeCanvas(); window.addEventListener('resize', resizeCanvas);
+
+  class Particle {
+    constructor() {
+      this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height;
+      this.vx = (Math.random() - 0.5) * 0.2; this.vy = (Math.random() - 0.5) * 0.2; this.size = Math.random() * 1.5 + 0.5;
+    }
+    update() {
+      this.x += this.vx; this.y += this.vy;
+      if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+      if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+    }
+    draw() { ctx.fillStyle = 'rgba(58, 157, 255, 0.5)'; ctx.fillRect(this.x - this.size/2, this.y - this.size/2, this.size, this.size); }
+  }
+  function initParticles() { particles = []; const count = Math.floor((canvas.width * canvas.height) / 18000); for (let i = 0; i < count; i++) particles.push(new Particle()); }
+  initParticles(); window.addEventListener('resize', initParticles);
+
+  function spawnPulse() {
+    if (particles.length < 2) return;
+    let p1 = particles[Math.floor(Math.random() * particles.length)]; let p2 = null;
+    for (let i = 0; i < particles.length; i++) {
+      let p = particles[i]; if (p === p1) continue;
+      let dx = p1.x - p.x; let dy = p1.y - p.y; let dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 150) { p2 = p; break; }
+    }
+    if (p2) { pulses.push({ p1: p1, p2: p2, progress: 0, speed: Math.random() * 0.03 + 0.01 }); }
+  }
+
+  function animateParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.strokeStyle = 'rgba(58, 157, 255, 0.1)'; ctx.lineWidth = 1;
+    for (let i = 0; i < particles.length; i++) {
+      particles[i].update(); particles[i].draw();
+      for (let j = i + 1; j < particles.length; j++) {
+        let dx = particles[i].x - particles[j].x; let dy = particles[i].y - particles[j].y; let dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 150) { ctx.beginPath(); ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke(); }
+      }
+    }
+    if (Math.random() < 0.1) spawnPulse();
+    for (let i = pulses.length - 1; i >= 0; i--) {
+      let pulse = pulses[i]; pulse.progress += pulse.speed; if (pulse.progress >= 1) { pulses.splice(i, 1); continue; }
+      let x = pulse.p1.x + (pulse.p2.x - pulse.p1.x) * pulse.progress; let y = pulse.p1.y + (pulse.p2.y - pulse.p1.y) * pulse.progress;
+      let trailLength = 0.15; let startProg = Math.max(0, pulse.progress - trailLength);
+      let startX = pulse.p1.x + (pulse.p2.x - pulse.p1.x) * startProg; let startY = pulse.p1.y + (pulse.p2.y - pulse.p1.y) * startProg;
+      let grad = ctx.createLinearGradient(startX, startY, x, y);
+      grad.addColorStop(0, 'rgba(58, 157, 255, 0)'); grad.addColorStop(1, 'rgba(98, 181, 255, 1)');
+      ctx.strokeStyle = grad; ctx.lineWidth = 2; ctx.shadowBlur = 10; ctx.shadowColor = '#3A9DFF';
+      ctx.beginPath(); ctx.moveTo(startX, startY); ctx.lineTo(x, y); ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 1.5, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+    }
+    requestAnimationFrame(animateParticles);
+  }
+  animateParticles();
+
+  const io = new IntersectionObserver((entries)=>{ entries.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('in'); io.unobserve(e.target)} }); },{threshold:0.1});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  const counters = document.querySelectorAll('.num[data-count]');
+  const cio = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        const el = e.target; const target = +el.dataset.count; let cur = 0; const step = Math.max(1, target/80);
+        const t = setInterval(()=>{ cur += step; if(cur >= target){cur = target; clearInterval(t)} el.textContent = Math.floor(cur).toLocaleString(); },18);
+        cio.unobserve(el);
+      }
+    });
+  },{threshold:0.5});
+  counters.forEach(c=>cio.observe(c));
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast'); document.getElementById('toastMsg').textContent = msg;
+    toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+
+  function renderSlides() {
+    const slider = document.getElementById('slider');
+    slider.innerHTML = slidesData.map(s => `
+      <div class="slide">
+        <div>
+          <div class="icon-big"><i class="fa-solid ${s.icon}"></i></div>
+          <h3>${s.title}</h3><p>${s.desc}</p>
+          <ul>${s.list.map(li => `<li><i class="fa-solid fa-check"></i> ${li}</li>`).join('')}</ul>
+        </div>
+        <div class="visual">
+          <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+          <div class="dot" style="top:20%;left:50%"></div><div class="dot" style="top:50%;right:25%"></div><div class="dot" style="bottom:25%;left:30%"></div>
+          <div class="center-icon"><i class="fa-solid ${s.icon}"></i></div>
+        </div>
+      </div>
+    `).join('');
+  }
+  function renderServices() {
+    const grid = document.getElementById('services-grid-display');
+    grid.innerHTML = services.map(s => `<div class="service reveal in"><div class="ico"><i class="fa-solid fa-microchip"></i></div><h4>${s.name}</h4><p>${s.desc}</p></div>`).join('');
+    renderFormOptions();
+  }
+  function renderPricing() {
+    const grid = document.getElementById('pricing-grid-display');
+    grid.innerHTML = pricing.map(p => `<div class="price-card reveal in ${p.featured ? 'featured' : ''}">${p.featured ? '<span class="badge">Most Popular</span>' : ''}<h4>${p.tier}</h4><p>${p.desc}</p><div class="price-val">${p.price}<span>${p.period}</span></div><a href="#request" class="btn-primary">${p.featured ? 'Book Repair' : 'Get Started'}</a></div>`).join('');
+  }
+  function renderFormOptions() {
+    const devSel = document.getElementById('device-select');
+    devSel.innerHTML = '<option value="">Select…</option>' + deviceTypes.map(d => `<option>${d}</option>`).join('');
+    const makeSel = document.getElementById('make-select');
+    makeSel.innerHTML = '<option value="">Select…</option>' + makes.map(m => `<option>${m}</option>`).join('');
+    const svcSel = document.getElementById('service-select');
+    svcSel.innerHTML = '<option value="">Select…</option>' + services.map(s => `<option>${s.name}</option>`).join('') + '<option>Other</option>';
+  }
+
+  // Updated robust email submission function
+  async function submitRepairRequest(e) {
+    e.preventDefault(); 
+    const form = e.target;
+    const newTicket = {
+      id: 'VP-' + (1043 + tickets.length), customer: form.name.value, email: form.email.value,
+      device: form.device.value, make: form.make.value, model: form.model.value,
+      service: form.service.value, issue: form.issue.value, status: 'Received'
+    };
+    tickets.push(newTicket);
+    if(!emailList.includes(newTicket.email)) { emailList.push(newTicket.email); }
+    
+    showToast('Submitting your request...');
+
+    // Prepare data using FormData, which FormSubmit prefers
+    const formData = new FormData(form);
+    formData.append('_subject', `New Repair Request: ${form.make.value} ${form.model.value} (${form.service.value})`);
+    formData.append('_template', 'table'); // Formats the email nicely
+
+    try {
+      const response = await fetch('https://formsubmit.co/ViralPulseRepairs@gmail.com', {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: formData
+      });
+      
+      if (response.ok) {
+        showToast('Repair request received! I will reach out shortly.');
+      } else {
+        // Fallback if FormSubmit rejects it (e.g. not activated yet)
+        showToast('Submission issue. Opening your email app...');
+        window.location.href = `mailto:ViralPulseRepairs@gmail.com?subject=Repair Request - ${form.make.value} ${form.model.value}&body=Name: ${form.name.value}%0D%0APhone: ${form.phone.value}%0D%0AEmail: ${form.email.value}%0D%0ADevice: ${form.device.value} ${form.make.value} ${form.model.value}%0D%0AService: ${form.service.value}%0D%0AIssue: ${form.issue.value}`;
+      }
+    } catch (error) {
+      // Network error fallback
+      showToast('Network error. Opening your email app...');
+      window.location.href = `mailto:ViralPulseRepairs@gmail.com?subject=Repair Request - ${form.make.value} ${form.model.value}&body=Name: ${form.name.value}%0D%0APhone: ${form.phone.value}%0D%0AEmail: ${form.email.value}%0D%0ADevice: ${form.device.value} ${form.make.value} ${form.model.value}%0D%0AService: ${form.service.value}%0D%0AIssue: ${form.issue.value}`;
+    }
+    
+    form.reset();
+  }
+
+  let idx = 0;
+  function setupSliderControls() {
+    const dotsWrap = document.getElementById('dots'); const slidesCount = document.getElementById('slider').children.length;
+    for(let i=0;i<slidesCount;i++){ const b = document.createElement('button'); b.className = 'dot-btn' + (i===0?' active':''); b.onclick = ()=>go(i); dotsWrap.appendChild(b); }
+  }
+  function go(i){ const slidesCount = document.getElementById('slider').children.length; idx = (i+slidesCount)%slidesCount; document.getElementById('slider').style.transform = `translateX(-${idx*100}%)`; [...document.getElementById('dots').children].forEach((d,k)=>d.classList.toggle('active',k===idx)); }
+  function move(d){go(idx+d)}
+  let auto = setInterval(()=>go(idx+1), 6000);
+  document.getElementById('slider').parentElement.addEventListener('mouseenter',()=>clearInterval(auto));
+  document.getElementById('slider').parentElement.addEventListener('mouseleave',()=>{auto=setInterval(()=>go(idx+1),6000)});
+
+  function toggleFaq(el) {
+    const item = el.parentElement; const isActive = item.classList.contains('active');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('active'));
+    if (!isActive) item.classList.add('active');
+  }
+
+  let isAdmin = false;
+  function openAdmin() { 
+    document.getElementById('admin-dashboard').classList.add('active'); 
+    if (isAdmin) { document.getElementById('admin-login').style.display = 'none'; document.getElementById('admin-main-container').classList.add('active'); renderAdminData(); }
+    else { document.getElementById('admin-login').style.display = 'flex'; document.getElementById('admin-main-container').classList.remove('active'); }
+  }
+  function closeAdmin() { document.getElementById('admin-dashboard').classList.remove('active'); }
+  function loginAdmin(e) {
+    e.preventDefault(); const user = document.getElementById('admin-user').value; const pass = document.getElementById('admin-pass').value;
+    if (user === 'admin' && pass === 'viral') {
+      isAdmin = true; document.getElementById('admin-login').style.display = 'none'; document.getElementById('admin-main-container').classList.add('active');
+      renderAdminData(); showToast('Login successful. Welcome back.');
+    } else { showToast('Authentication failed. Invalid credentials.'); }
+  }
+  function logoutAdmin() {
+    isAdmin = false; document.getElementById('admin-user').value = ''; document.getElementById('admin-pass').value = '';
+    document.getElementById('admin-main-container').classList.remove('active'); document.getElementById('admin-login').style.display = 'flex'; showToast('Logged out successfully.');
+  }
+  function showAdminView(view, el) {
+    document.querySelectorAll('.admin-view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.admin-nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('admin-' + view).classList.add('active'); el.classList.add('active');
+    document.getElementById('admin-title').innerText = el.innerText.trim();
+  }
+  function renderAdminData() {
+    const tBody = document.getElementById('tickets-table-body');
+    tBody.innerHTML = tickets.map(t => `<tr><td>${t.id}</td><td>${t.customer}<br><span style="font-size:11px;color:var(--muted)">${t.email}</span></td><td>${t.device}<br><span style="font-size:11px;color:var(--blue-glow);font-family:'JetBrains Mono',monospace">${t.make} ${t.model}</span></td><td>${t.issue}</td><td><select class="admin-input" style="padding:6px 10px;margin:0;background:rgba(0,0,0,0.7)" onchange="updateStatus('${t.id}', this.value)"><option ${t.status==='Received'?'selected':''}>Received</option><option ${t.status==='In Progress'?'selected':''}>In Progress</option><option ${t.status==='Completed'?'selected':''}>Completed</option><option ${t.status==='Ready for Pickup'?'selected':''}>Ready for Pickup</option></select></td><td><button class="action-btn" onclick="uploadPhoto('${t.id}')" title="Upload Photo"><i class="fa-solid fa-camera"></i></button><button class="action-btn" onclick="emailCustomer('${t.email}')" title="Email Customer"><i class="fa-solid fa-envelope"></i></button></td></tr>`).join('');
+
+    document.getElementById('manage-device-types-list').innerHTML = deviceTypes.map((d, i) => `<div class="manage-list-item"><div class="info"><h5>${d}</h5></div><button class="delete-btn" onclick="deleteDeviceType(${i})">Delete</button></div>`).join('');
+    document.getElementById('manage-makes-list').innerHTML = makes.map((m, i) => `<div class="manage-list-item"><div class="info"><h5>${m}</h5></div><button class="delete-btn" onclick="deleteMake(${i})">Delete</button></div>`).join('');
+    document.getElementById('manage-services-list').innerHTML = services.map((s, i) => `<div class="manage-list-item"><div class="info"><h5>${s.name}</h5><p>${s.desc}</p></div><button class="delete-btn" onclick="deleteService(${i})">Delete</button></div>`).join('');
+    document.getElementById('manage-pricing-list').innerHTML = pricing.map((p, i) => `<div class="manage-list-item" style="flex-direction:column;align-items:flex-start;gap:10px"><div style="width:100%;display:flex;justify-content:space-between"><h5>${p.tier}</h5></div><input type="text" class="admin-input" style="margin:0;background:rgba(0,0,0,0.7)" value="${p.price}" onchange="updatePrice(${i}, this.value)"><p style="font-size:12px;color:var(--muted);margin:0">${p.desc}</p></div>`).join('');
+    
+    const emailSel = document.getElementById('email-customer');
+    emailSel.innerHTML = emailList.map(e => `<option>${e}</option>`).join('');
+    document.getElementById('manage-emails-list').innerHTML = emailList.map((e, i) => `<div class="manage-list-item"><div class="info"><h5 style="font-size: 13px; word-break: break-all;">${e}</h5></div><button class="delete-btn" onclick="deleteEmailAddr(${i})">Delete</button></div>`).join('');
+  }
+
+  function updateStatus(id, status) { tickets = tickets.map(t => t.id === id ? {...t, status} : t); showToast(`Ticket ${id} updated to ${status}`); }
+  function uploadPhoto(id) { showToast(`Photo upload triggered for Ticket ${id}`); }
+  function emailCustomer(email) { showAdminView('emails', document.querySelector('[onclick="showAdminView(\'emails\', this)"]')); document.getElementById('email-customer').value = email; }
+  
+  function addDeviceType() { const val = document.getElementById('new-device-type').value.trim(); if(!val) return showToast('Please enter a device type'); deviceTypes.push(val); renderFormOptions(); renderAdminData(); document.getElementById('new-device-type').value = ''; showToast('Device Type added successfully!'); }
+  function deleteDeviceType(i) { deviceTypes.splice(i, 1); renderFormOptions(); renderAdminData(); showToast('Device Type deleted'); }
+  function addMake() { const val = document.getElementById('new-make').value.trim(); if(!val) return showToast('Please enter a make/brand'); makes.push(val); renderFormOptions(); renderAdminData(); document.getElementById('new-make').value = ''; showToast('Make added successfully!'); }
+  function deleteMake(i) { makes.splice(i, 1); renderFormOptions(); renderAdminData(); showToast('Make deleted'); }
+  function addService() { const name = document.getElementById('new-svc-name').value.trim(); const desc = document.getElementById('new-svc-desc').value.trim(); if(!name || !desc) return showToast('Please fill all fields'); services.push({name, desc}); renderServices(); renderAdminData(); document.getElementById('new-svc-name').value = ''; document.getElementById('new-svc-desc').value = ''; showToast('Service added successfully!'); }
+  function deleteService(i) { services.splice(i, 1); renderServices(); renderAdminData(); showToast('Service deleted'); }
+  function updatePrice(i, val) { pricing[i].price = val; renderPricing(); showToast('Price updated'); }
+  
+  function addEmailAddr() { const val = document.getElementById('new-email-addr').value.trim(); if(!val || !val.includes('@')) return showToast('Please enter a valid email address'); if(emailList.includes(val)) return showToast('Email already exists in the list'); emailList.push(val); renderAdminData(); document.getElementById('new-email-addr').value = ''; showToast('Email added successfully!'); }
+  function deleteEmailAddr(i) { emailList.splice(i, 1); renderAdminData(); showToast('Email deleted'); }
+  function insertAutoMessage() {
+    document.getElementById('email-subject').value = "Thank you for choosing Viral Pulse Repairs!";
+    document.getElementById('email-body').value = "Dear Customer,\n\nThank you for trusting Viral Pulse Repairs with your device. I appreciate your business and am committed to providing you with the best possible service. Your repair is my priority, and I am here to ensure your tech is reborn and running flawlessly.\n\nIf you have any questions or need further assistance, please don't hesitate to reach out to me at 919-916-7145 or ViralPulseRepairs@gmail.com.\n\nBest regards,\nViral Pulse Repairs";
+    showToast('Auto-Thank You message inserted!');
+  }
+  function sendEmail() { const to = document.getElementById('email-customer').value; if(!to) return showToast('Please select an email recipient'); document.getElementById('email-subject').value = ''; document.getElementById('email-body').value = ''; showToast(`Email sent to ${to}!`); }
+
+  // --- Parts Finder Logic ---
+  function findParts() {
+    const make = document.getElementById('parts-make').value.trim();
+    const model = document.getElementById('parts-model').value.trim();
+    const searchTerm = document.getElementById('parts-search').value.trim();
+    
+    if (!searchTerm) return showToast('Please enter a Part Name or Part Number to search');
+
+    let searchQuery = searchTerm;
+    if (make) searchQuery += ` ${make}`;
+    if (model) searchQuery += ` ${model}`;
+    
+    // Encode the query for URL usage
+    const encodedQuery = encodeURIComponent(searchQuery);
+    
+    // Define vendor search URL templates (Only Amazon, eBay, Newegg)
+    const vendorUrls = {
+      "Amazon": `https://www.amazon.com/s?k=${encodedQuery}`,
+      "eBay": `https://www.ebay.com/sch/i.html?_nkw=${encodedQuery}`,
+      "Newegg": `https://www.newegg.com/p/pl?d=${encodedQuery}`
+    };
+
+    const resultsContainer = document.getElementById('parts-results');
+    resultsContainer.innerHTML = `<div style="text-align: center; padding: 20px; color: var(--muted); font-family: 'JetBrains Mono', monospace;"><i class="fa-solid fa-spinner fa-spin"></i> Generating direct search links for "${searchQuery}"...</div>`;
+    
+    setTimeout(() => {
+      let results = [];
+      
+      // Generate links directly for the 3 vendors
+      for (const [vendor, url] of Object.entries(vendorUrls)) {
+        let partName = searchTerm;
+        if (make) partName += ` (${make}`;
+        if (model) partName += ` ${model}`;
+        if (make) partName += `)`;
+        
+        results.push({
+          vendor: vendor,
+          name: partName,
+          url: url
+        });
+      }
+
+      resultsContainer.innerHTML = `<h4 style="margin-bottom: 15px; color: var(--blue-glow); font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 1px;">Direct Search Links for "${searchTerm}":</h4>` + 
+      results.map(r => `
+        <div class="part-item">
+          <div class="part-info">
+            <h5>${r.name}</h5>
+            <span>Search on ${r.vendor}</span>
+          </div>
+          <div style="display: flex; align-items: center;">
+            <a href="${r.url}" target="_blank" class="part-link">View on ${r.vendor} <i class="fa-solid fa-arrow-up-right-from-square" style="margin-left: 5px;"></i></a>
+          </div>
+        </div>
+      `).join('');
+      
+      showToast('Links generated! Click to view deals.');
+    }, 1000);
+  }
+
+  renderSlides(); setupSliderControls(); renderServices(); renderPricing(); renderFormOptions();
+</script>
+</body>
+</html>
