@@ -1227,9 +1227,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const makeSelect = document.getElementById('make-select');
         const serviceSelect = document.getElementById('service-select');
 
-        deviceSelect.innerHTML = '<option value="">Select…</option>' + appData.devices.map(d => `<option value="${d}">${d}</option>`).join('');
-        makeSelect.innerHTML = '<option value="">Select…</option>' + appData.makes.map(d => `<option value="${d}">${d}</option>`).join('');
-        serviceSelect.innerHTML = '<option value="">Select…</option>' + appData.services.map(d => `<option value="${d}">${d}</option>`).join('');
+        deviceSelect.innerHTML = '<option value="">Select…</option>' + appData.devices.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+        makeSelect.innerHTML = '<option value="">Select…</option>' + appData.makes.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+        serviceSelect.innerHTML = '<option value="">Select…</option>' + appData.services.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
     }
 
     // --- Form Submission Logic ---
@@ -1305,6 +1305,19 @@ document.addEventListener('DOMContentLoaded', () => {
         submitBtn.disabled = false;
     }
 
+    // --- HTML Escaping (XSS prevention) ---
+    // Escape user/dynamic values before inserting them into innerHTML so that
+    // markup in customer names, form options, search terms, etc. is rendered
+    // as text instead of being executed as HTML/JS.
+    function escapeHtml(value) {
+        return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
     // --- Toast Notification ---
     function showToast(msg) {
         const toast = document.createElement('div');
@@ -1369,8 +1382,38 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.style.overflow = 'auto';
     }
 
-    function loginAdmin(e) {
+    // IMPORTANT: This is a client-side gate ONLY and is not a substitute for
+    // real authentication. All admin data and functions live in the browser,
+    // so a determined user can bypass this via dev tools. For genuine security,
+    // move admin functionality behind a server that verifies credentials and
+    // issues session tokens. Change the default credentials below before use.
+    const ADMIN_USERNAME = 'admin';
+    // SHA-256 hash of the admin password. Default password: "VPR-change-me".
+    // Regenerate with:  printf '%s' 'your-new-password' | sha256sum
+    const ADMIN_PASSWORD_HASH = '7820f3c9cf099d60e1fb5b3cb8fd9a7890ed589df37e494171b6b1a037a9b96f';
+
+    async function sha256Hex(str) {
+        if (window.crypto && window.crypto.subtle) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+        return null;
+    }
+
+    async function loginAdmin(e) {
         e.preventDefault();
+        const user = document.getElementById('admin-user').value.trim();
+        const pass = document.getElementById('admin-pass').value;
+        const hash = await sha256Hex(pass);
+        if (hash === null) {
+            showToast('Secure login is unavailable in this browser context.');
+            return;
+        }
+        if (user !== ADMIN_USERNAME || hash !== ADMIN_PASSWORD_HASH) {
+            showToast('Invalid username or password.');
+            document.getElementById('admin-pass').value = '';
+            return;
+        }
         document.getElementById('admin-login').style.display = 'none';
         document.getElementById('admin-main-container').classList.add('active');
     }
@@ -1404,14 +1447,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const ticketsBody = document.getElementById('tickets-table-body');
         ticketsBody.innerHTML = appData.tickets.map(t => `
             <tr>
-                <td>${t.id}</td>
-                <td>${t.customer}</td>
-                <td>${t.device}</td>
-                <td>${t.issue}</td>
-                <td><span style="color: var(--blue-glow);">${t.status}</span></td>
+                <td>${escapeHtml(t.id)}</td>
+                <td>${escapeHtml(t.customer)}</td>
+                <td>${escapeHtml(t.device)}</td>
+                <td>${escapeHtml(t.issue)}</td>
+                <td><span style="color: var(--blue-glow);">${escapeHtml(t.status)}</span></td>
                 <td>
                     <button class="action-btn" title="View"><i class="fa-solid fa-eye"></i></button>
-                    <button class="action-btn" title="Delete" onclick="deleteTicket('${t.id}')"><i class="fa-solid fa-trash"></i></button>
+                    <button class="action-btn" title="Delete" onclick="deleteTicket('${escapeHtml(t.id)}')"><i class="fa-solid fa-trash"></i></button>
                 </td>
             </tr>
         `).join('');
@@ -1420,16 +1463,16 @@ document.addEventListener('DOMContentLoaded', () => {
         pricingList.innerHTML = appData.pricing.map((p, i) => `
             <div class="manage-list-item">
                 <div class="info">
-                    <h5>${p.name} - ${p.price}</h5>
-                    <p>${p.desc}</p>
+                    <h5>${escapeHtml(p.name)} - ${escapeHtml(p.price)}</h5>
+                    <p>${escapeHtml(p.desc)}</p>
                 </div>
                 <button class="delete-btn" onclick="deletePricingTier(${i})">Delete</button>
             </div>
         `).join('');
 
-        document.getElementById('admin-devices-list').innerHTML = appData.devices.map((d, i) => `<div class="manage-list-item"><div class="info"><h5>${d}</h5></div><button class="delete-btn" onclick="deleteDropdownItem('device', ${i})">Delete</button></div>`).join('');
-        document.getElementById('admin-makes-list').innerHTML = appData.makes.map((d, i) => `<div class="manage-list-item"><div class="info"><h5>${d}</h5></div><button class="delete-btn" onclick="deleteDropdownItem('make', ${i})">Delete</button></div>`).join('');
-        document.getElementById('admin-services-list').innerHTML = appData.services.map((d, i) => `<div class="manage-list-item"><div class="info"><h5>${d}</h5></div><button class="delete-btn" onclick="deleteDropdownItem('service', ${i})">Delete</button></div>`).join('');
+        document.getElementById('admin-devices-list').innerHTML = appData.devices.map((d, i) => `<div class="manage-list-item"><div class="info"><h5>${escapeHtml(d)}</h5></div><button class="delete-btn" onclick="deleteDropdownItem('device', ${i})">Delete</button></div>`).join('');
+        document.getElementById('admin-makes-list').innerHTML = appData.makes.map((d, i) => `<div class="manage-list-item"><div class="info"><h5>${escapeHtml(d)}</h5></div><button class="delete-btn" onclick="deleteDropdownItem('make', ${i})">Delete</button></div>`).join('');
+        document.getElementById('admin-services-list').innerHTML = appData.services.map((d, i) => `<div class="manage-list-item"><div class="info"><h5>${escapeHtml(d)}</h5></div><button class="delete-btn" onclick="deleteDropdownItem('service', ${i})">Delete</button></div>`).join('');
     }
 
     function addPricingTier() {
@@ -1483,10 +1526,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const container = document.getElementById('parts-results-container');
         if (!query) return;
         
+        const safeQuery = escapeHtml(query);
         const results = [
-            { name: `${query} - OEM Battery`, price: '$49.99', link: '#' },
-            { name: `${query} - Replacement Screen`, price: '$89.99', link: '#' },
-            { name: `${query} - SSD Upgrade Kit`, price: '$129.99', link: '#' }
+            { name: `${safeQuery} - OEM Battery`, price: '$49.99', link: '#' },
+            { name: `${safeQuery} - Replacement Screen`, price: '$89.99', link: '#' },
+            { name: `${safeQuery} - SSD Upgrade Kit`, price: '$129.99', link: '#' }
         ];
         
         container.innerHTML = `
@@ -1498,7 +1542,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <h5>${r.name}</h5>
                             <span>${r.price}</span>
                         </div>
-                        <a href="${r.link}" class="part-link">View Part</a>
+                        <a href="${encodeURI(r.link)}" class="part-link">View Part</a>
                     </div>
                 `).join('')}
             </div>
