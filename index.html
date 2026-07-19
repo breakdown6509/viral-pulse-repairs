@@ -937,6 +937,63 @@
 </div>
 
 <script>
+// --- Shared Utilities ---
+// Short DOM lookup helper used throughout the app.
+const byId = (id) => document.getElementById(id);
+
+// localStorage can throw on the file:// protocol or when disabled; wrap access.
+function safeLocalGet(key, fallback = null) {
+    try {
+        return localStorage.getItem(key) ?? fallback;
+    } catch (e) {
+        console.warn(`Could not read "${key}" from localStorage.`);
+        return fallback;
+    }
+}
+
+function safeLocalSet(key, value) {
+    try {
+        localStorage.setItem(key, value);
+    } catch (e) { /* Ignore */ }
+}
+
+// Modal open/close share the same active-class + scroll-lock behavior.
+function openModal(id) {
+    const el = byId(id);
+    if (!el) return;
+    el.classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeModal(id) {
+    const el = byId(id);
+    if (!el) return;
+    el.classList.remove('active');
+    document.body.style.overflow = 'auto';
+}
+
+// Fill a <select> with a placeholder plus one <option> per item.
+function populateSelect(selectEl, items) {
+    if (!selectEl) return;
+    selectEl.innerHTML = '<option value="">Select…</option>' +
+        items.map(item => `<option value="${item}">${item}</option>`).join('');
+}
+
+// Render an editable admin list of simple string entries with a delete action.
+function renderManageList(containerId, items, buildOnDelete) {
+    const container = byId(containerId);
+    if (!container) return;
+    container.innerHTML = items.map((item, i) => `
+        <div class="manage-list-item">
+            <div class="info"><h5>${item}</h5></div>
+            <button class="delete-btn" onclick="${buildOnDelete(i)}">Delete</button>
+        </div>
+    `).join('');
+}
+
+// Maps a dropdown "type" to its backing array key on appData.
+const DROPDOWN_KEYS = { device: 'devices', make: 'makes', service: 'services' };
+
 // --- Data Store (Simulated Local Storage) ---
 let appData = {
     devices: ['Laptop', 'Desktop', 'Tablet', 'Gaming Console'],
@@ -958,24 +1015,16 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // --- Loader ---
     setTimeout(() => {
-        const loader = document.getElementById('loader');
+        const loader = byId('loader');
         if (loader) loader.classList.add('hidden');
     }, 1500);
 
     // --- Theme Toggle Logic ---
     const htmlElement = document.documentElement;
-    const themeToggle = document.getElementById('theme-toggle');
-    
-    // Safely get localStorage to prevent script-halting errors on local file systems
-    let savedTheme = 'dark';
-    try {
-        savedTheme = localStorage.getItem('theme') || 'dark';
-    } catch (e) {
-        console.warn("Could not access localStorage. Theme preference won't be saved.");
-    }
+    const themeToggle = byId('theme-toggle');
     
     // Apply saved theme on load
-    htmlElement.setAttribute('data-theme', savedTheme);
+    htmlElement.setAttribute('data-theme', safeLocalGet('theme', 'dark'));
 
     if (themeToggle) {
         themeToggle.addEventListener('click', () => {
@@ -984,9 +1033,7 @@ document.addEventListener('DOMContentLoaded', () => {
             htmlElement.setAttribute('data-theme', newTheme);
             
             // Save preference safely
-            try {
-                localStorage.setItem('theme', newTheme);
-            } catch (e) { /* Ignore */ }
+            safeLocalSet('theme', newTheme);
             
             // Update particle colors to match new theme
             updateParticleColors(); 
@@ -998,7 +1045,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- Particle Background ---
-    const canvas = document.getElementById('particle-canvas');
+    const canvas = byId('particle-canvas');
     const ctx = canvas.getContext('2d');
     let particles = [];
     let mouse = { x: null, y: null, radius: 150 };
@@ -1115,7 +1162,7 @@ document.addEventListener('DOMContentLoaded', () => {
             { icon: 'fa-laptop-code', title: 'Software Troubleshooting', desc: 'Resolving OS errors, app crashes, driver conflicts, and blue screens to get your system stable again.' },
             { icon: 'fa-gauge-high', title: 'Performance Tuning', desc: 'System optimizations, startup trimming, and OS tuning to make your tech run like new.' }
         ];
-        const grid = document.getElementById('services-grid-display');
+        const grid = byId('services-grid-display');
         grid.innerHTML = services.map(s => `
             <div class="service reveal">
                 <div class="ico"><i class="fa-solid ${s.icon}"></i></div>
@@ -1126,7 +1173,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderPricing() {
-        const grid = document.getElementById('pricing-grid-display');
+        const grid = byId('pricing-grid-display');
         grid.innerHTML = appData.pricing.map(p => `
             <div class="price-card reveal ${p.featured ? 'featured' : ''}">
                 ${p.featured ? '<div class="badge">Popular</div>' : ''}
@@ -1176,8 +1223,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentSlide = 0;
 
     function renderSlider() {
-        const slider = document.getElementById('slider');
-        const dots = document.getElementById('dots');
+        const slider = byId('slider');
+        const dots = byId('dots');
         slider.innerHTML = slidesData.map(s => `
             <div class="slide">
                 <div class="slide-content">
@@ -1201,7 +1248,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateSlider() {
-        const slider = document.getElementById('slider');
+        const slider = byId('slider');
         slider.style.transform = `translateX(-${currentSlide * 100}%)`;
         document.querySelectorAll('.dot-btn').forEach((d, i) => {
             d.classList.toggle('active', i === currentSlide);
@@ -1223,13 +1270,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- Form Population ---
     function populateDropdowns() {
-        const deviceSelect = document.getElementById('device-select');
-        const makeSelect = document.getElementById('make-select');
-        const serviceSelect = document.getElementById('service-select');
-
-        deviceSelect.innerHTML = '<option value="">Select…</option>' + appData.devices.map(d => `<option value="${d}">${d}</option>`).join('');
-        makeSelect.innerHTML = '<option value="">Select…</option>' + appData.makes.map(d => `<option value="${d}">${d}</option>`).join('');
-        serviceSelect.innerHTML = '<option value="">Select…</option>' + appData.services.map(d => `<option value="${d}">${d}</option>`).join('');
+        populateSelect(byId('device-select'), appData.devices);
+        populateSelect(byId('make-select'), appData.makes);
+        populateSelect(byId('service-select'), appData.services);
     }
 
     // --- Form Submission Logic ---
@@ -1238,7 +1281,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         const form = e.target;
         const data = new FormData(form);
-        const submitBtn = document.getElementById('submit-btn');
+        const submitBtn = byId('submit-btn');
         
         submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
         submitBtn.disabled = true;
@@ -1252,7 +1295,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         appData.tickets.unshift(newTicket);
         
-        if (document.getElementById('admin-dashboard').classList.contains('active')) {
+        if (byId('admin-dashboard').classList.contains('active')) {
             renderAdminViews();
         }
 
@@ -1359,34 +1402,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- Admin Portal ---
     function openAdmin() {
-        document.getElementById('admin-dashboard').classList.add('active');
-        document.body.style.overflow = 'hidden';
+        openModal('admin-dashboard');
         renderAdminViews();
     }
 
     function closeAdmin() {
-        document.getElementById('admin-dashboard').classList.remove('active');
-        document.body.style.overflow = 'auto';
+        closeModal('admin-dashboard');
     }
 
     function loginAdmin(e) {
         e.preventDefault();
-        document.getElementById('admin-login').style.display = 'none';
-        document.getElementById('admin-main-container').classList.add('active');
+        byId('admin-login').style.display = 'none';
+        byId('admin-main-container').classList.add('active');
     }
 
     function logoutAdmin() {
-        document.getElementById('admin-main-container').classList.remove('active');
-        document.getElementById('admin-login').style.display = 'flex';
-        document.getElementById('admin-user').value = '';
-        document.getElementById('admin-pass').value = '';
+        byId('admin-main-container').classList.remove('active');
+        byId('admin-login').style.display = 'flex';
+        byId('admin-user').value = '';
+        byId('admin-pass').value = '';
     }
 
     function showAdminView(viewId, element) {
         document.querySelectorAll('.admin-view').forEach(v => v.classList.remove('active'));
         document.querySelectorAll('.admin-nav-item').forEach(v => v.classList.remove('active'));
         
-        document.getElementById(`admin-${viewId}`).classList.add('active');
+        byId(`admin-${viewId}`).classList.add('active');
         element.classList.add('active');
         
         const titles = {
@@ -1397,11 +1438,11 @@ document.addEventListener('DOMContentLoaded', () => {
             dropdowns: 'Form Options',
             emails: 'Send Emails'
         };
-        document.getElementById('admin-title').innerText = titles[viewId];
+        byId('admin-title').innerText = titles[viewId];
     }
 
     function renderAdminViews() {
-        const ticketsBody = document.getElementById('tickets-table-body');
+        const ticketsBody = byId('tickets-table-body');
         ticketsBody.innerHTML = appData.tickets.map(t => `
             <tr>
                 <td>${t.id}</td>
@@ -1416,7 +1457,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </tr>
         `).join('');
 
-        const pricingList = document.getElementById('admin-pricing-list');
+        const pricingList = byId('admin-pricing-list');
         pricingList.innerHTML = appData.pricing.map((p, i) => `
             <div class="manage-list-item">
                 <div class="info">
@@ -1427,20 +1468,22 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
         `).join('');
 
-        document.getElementById('admin-devices-list').innerHTML = appData.devices.map((d, i) => `<div class="manage-list-item"><div class="info"><h5>${d}</h5></div><button class="delete-btn" onclick="deleteDropdownItem('device', ${i})">Delete</button></div>`).join('');
-        document.getElementById('admin-makes-list').innerHTML = appData.makes.map((d, i) => `<div class="manage-list-item"><div class="info"><h5>${d}</h5></div><button class="delete-btn" onclick="deleteDropdownItem('make', ${i})">Delete</button></div>`).join('');
-        document.getElementById('admin-services-list').innerHTML = appData.services.map((d, i) => `<div class="manage-list-item"><div class="info"><h5>${d}</h5></div><button class="delete-btn" onclick="deleteDropdownItem('service', ${i})">Delete</button></div>`).join('');
+        renderManageList('admin-devices-list', appData.devices, (i) => `deleteDropdownItem('device', ${i})`);
+        renderManageList('admin-makes-list', appData.makes, (i) => `deleteDropdownItem('make', ${i})`);
+        renderManageList('admin-services-list', appData.services, (i) => `deleteDropdownItem('service', ${i})`);
     }
 
     function addPricingTier() {
-        const name = document.getElementById('new-tier-name').value;
-        const price = document.getElementById('new-tier-price').value;
+        const nameInput = byId('new-tier-name');
+        const priceInput = byId('new-tier-price');
+        const name = nameInput.value;
+        const price = priceInput.value;
         if (name && price) {
             appData.pricing.push({ name, price, desc: 'Custom tier', features: ['Custom features'], featured: false });
             renderAdminViews();
             renderPricing();
-            document.getElementById('new-tier-name').value = '';
-            document.getElementById('new-tier-price').value = '';
+            nameInput.value = '';
+            priceInput.value = '';
             showToast('Pricing tier added!');
         }
     }
@@ -1452,22 +1495,22 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function addDropdownItem(type, inputId) {
-        const val = document.getElementById(inputId).value;
-        if (val) {
-            if (type === 'device') appData.devices.push(val);
-            if (type === 'make') appData.makes.push(val);
-            if (type === 'service') appData.services.push(val);
+        const input = byId(inputId);
+        const val = input.value;
+        const key = DROPDOWN_KEYS[type];
+        if (val && key) {
+            appData[key].push(val);
             renderAdminViews();
             populateDropdowns();
-            document.getElementById(inputId).value = '';
+            input.value = '';
             showToast('Option added!');
         }
     }
 
     function deleteDropdownItem(type, index) {
-        if (type === 'device') appData.devices.splice(index, 1);
-        if (type === 'make') appData.makes.splice(index, 1);
-        if (type === 'service') appData.services.splice(index, 1);
+        const key = DROPDOWN_KEYS[type];
+        if (!key) return;
+        appData[key].splice(index, 1);
         renderAdminViews();
         populateDropdowns();
     }
@@ -1479,8 +1522,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function searchParts() {
-        const query = document.getElementById('parts-search').value;
-        const container = document.getElementById('parts-results-container');
+        const query = byId('parts-search').value;
+        const container = byId('parts-results-container');
         if (!query) return;
         
         const results = [
@@ -1506,12 +1549,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function sendEmail() {
-        const subject = document.getElementById('email-subject').value;
-        const body = document.getElementById('email-body').value;
+        const subjectInput = byId('email-subject');
+        const bodyInput = byId('email-body');
+        const subject = subjectInput.value;
+        const body = bodyInput.value;
         if (subject && body) {
             showToast('Email broadcast sent successfully!');
-            document.getElementById('email-subject').value = '';
-            document.getElementById('email-body').value = '';
+            subjectInput.value = '';
+            bodyInput.value = '';
         } else {
             showToast('Please fill in all fields.');
         }
@@ -1519,17 +1564,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- Compare Modal ---
     function openCompareModal() {
-        document.getElementById('compare-modal').classList.add('active');
-        document.body.style.overflow = 'hidden';
+        openModal('compare-modal');
     }
 
     function closeCompareModal() {
-        document.getElementById('compare-modal').classList.remove('active');
-        document.body.style.overflow = 'auto';
+        closeModal('compare-modal');
     }
 
     // Close modal if clicking outside the content
-    document.getElementById('compare-modal').addEventListener('click', function(e) {
+    byId('compare-modal').addEventListener('click', function(e) {
         if (e.target === this) {
             closeCompareModal();
         }
