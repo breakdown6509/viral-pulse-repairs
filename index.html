@@ -507,6 +507,7 @@
     .part-item { flex-direction: column; align-items: flex-start; gap: 10px; }
   }
 </style>
+<script src="js/logic.js"></script>
 </head>
 <body>
 
@@ -1209,7 +1210,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function move(dir) {
-        currentSlide = (currentSlide + dir + slidesData.length) % slidesData.length;
+        currentSlide = VPRLogic.nextSlideIndex(currentSlide, dir, slidesData.length);
         updateSlider();
     }
 
@@ -1243,13 +1244,12 @@ document.addEventListener('DOMContentLoaded', () => {
         submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
         submitBtn.disabled = true;
 
-        const newTicket = {
-            id: 'VP-' + Math.floor(1000 + Math.random() * 9000),
-            customer: data.get('name'),
-            device: `${data.get('make')} ${data.get('model')}`,
-            issue: data.get('service'),
-            status: 'Received'
-        };
+        const newTicket = VPRLogic.createTicket({
+            name: data.get('name'),
+            make: data.get('make'),
+            model: data.get('model'),
+            service: data.get('service')
+        });
         appData.tickets.unshift(newTicket);
         
         if (document.getElementById('admin-dashboard').classList.contains('active')) {
@@ -1435,8 +1435,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function addPricingTier() {
         const name = document.getElementById('new-tier-name').value;
         const price = document.getElementById('new-tier-price').value;
-        if (name && price) {
-            appData.pricing.push({ name, price, desc: 'Custom tier', features: ['Custom features'], featured: false });
+        if (VPRLogic.addPricingTier(appData.pricing, name, price)) {
             renderAdminViews();
             renderPricing();
             document.getElementById('new-tier-name').value = '';
@@ -1446,17 +1445,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function deletePricingTier(index) {
-        appData.pricing.splice(index, 1);
+        VPRLogic.deletePricingTier(appData.pricing, index);
         renderAdminViews();
         renderPricing();
     }
 
     function addDropdownItem(type, inputId) {
         const val = document.getElementById(inputId).value;
-        if (val) {
-            if (type === 'device') appData.devices.push(val);
-            if (type === 'make') appData.makes.push(val);
-            if (type === 'service') appData.services.push(val);
+        if (VPRLogic.addDropdownItem(appData, type, val)) {
             renderAdminViews();
             populateDropdowns();
             document.getElementById(inputId).value = '';
@@ -1465,15 +1461,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function deleteDropdownItem(type, index) {
-        if (type === 'device') appData.devices.splice(index, 1);
-        if (type === 'make') appData.makes.splice(index, 1);
-        if (type === 'service') appData.services.splice(index, 1);
+        VPRLogic.deleteDropdownItem(appData, type, index);
         renderAdminViews();
         populateDropdowns();
     }
 
     function deleteTicket(id) {
-        appData.tickets = appData.tickets.filter(t => t.id !== id);
+        appData.tickets = VPRLogic.deleteTicket(appData.tickets, id);
         renderAdminViews();
         showToast('Ticket deleted.');
     }
@@ -1481,13 +1475,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function searchParts() {
         const query = document.getElementById('parts-search').value;
         const container = document.getElementById('parts-results-container');
-        if (!query) return;
-        
-        const results = [
-            { name: `${query} - OEM Battery`, price: '$49.99', link: '#' },
-            { name: `${query} - Replacement Screen`, price: '$89.99', link: '#' },
-            { name: `${query} - SSD Upgrade Kit`, price: '$129.99', link: '#' }
-        ];
+        const results = VPRLogic.searchParts(query);
+        if (!results.length) return;
         
         container.innerHTML = `
             <div class="admin-form-group">
